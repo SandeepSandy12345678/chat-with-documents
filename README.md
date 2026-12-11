@@ -2,7 +2,11 @@
 
 A full-stack TypeScript RAG application built from scratch with a **Next.js + Tailwind CSS** frontend and an **Express + SQLite (`node:sqlite` + FTS5)** backend.
 
-> **Demo Video (57s, 1440×900):** [**Watch / Download `tracedocs-demo.mp4`**](tracedocs-demo.mp4) ([GitHub Video Player](https://github.com/SandeepSandy12345678/chat-with-documents/blob/main/tracedocs-demo.mp4))
+## Live Demo Walkthrough
+
+[![TraceDocs Live Demo Walkthrough](demo-preview.gif)](https://github.com/SandeepSandy12345678/chat-with-documents/blob/main/tracedocs-demo.mp4)
+
+> **Full-Resolution Video (57s, 1440×900 MP4):** [**Watch / Download `tracedocs-demo.mp4`**](tracedocs-demo.mp4) ([Open on GitHub](https://github.com/SandeepSandy12345678/chat-with-documents/blob/main/tracedocs-demo.mp4))
 >
 > Recorded directly from the running Next.js + Express app with Gemini `gemini-2.5-flash` & `gemini-embedding-001`. Demonstrates: private vault signup → table-heavy PDF upload (`samples/vendor-contract-tables.pdf`) & Auto-Brief → grounded answer citing the reconstructed Markdown table → strict abstention on an unanswerable question → uploading `v2` (`samples/cloud-vendor-sla-v2.md`) over `v1` (`samples/cloud-vendor-sla-v1.md`) with stale `v1` excluded → hard cascading delete → architectural defense slide.
 
