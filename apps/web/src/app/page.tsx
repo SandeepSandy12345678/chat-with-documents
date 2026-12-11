@@ -1,12 +1,35 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import type { UserDTO } from '@tracedocs/shared';
+import { api } from '@/lib/api';
+import { AuthGate } from '@/components/AuthGate';
+import { Workspace } from '@/components/Workspace';
+
 export default function HomePage() {
-  return (
-    <main className="flex min-h-screen items-center justify-center p-8">
-      <div className="max-w-lg rounded-xl border border-slate-800 bg-slate-900/70 p-8 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">TraceDocs</h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Private, version-aware, table-literate RAG workspace initializing...
-        </p>
+  const [user, setUser] = useState<UserDTO | null>(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    api
+      .me()
+      .then((res) => setUser(res.user))
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false));
+  }, []);
+
+  if (checking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090b10] text-slate-400">
+        <Loader2 className="h-5 w-5 animate-spin text-sky-400" />
       </div>
-    </main>
-  );
+    );
+  }
+
+  if (!user) {
+    return <AuthGate onAuthenticated={setUser} />;
+  }
+
+  return <Workspace user={user} onSignedOut={() => setUser(null)} />;
 }

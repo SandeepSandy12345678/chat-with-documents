@@ -7,6 +7,55 @@
 }
 
 body {
-  background-color: #0b0d12;
-  color: #e6eaf2;
+  background-color: #090b10;
+  color: #e2e8f0;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+/* Crisp Markdown & GFM table styles for answers and extracted PDF tables */
+.prose-docs {
+  @apply text-sm leading-relaxed text-slate-200;
+}
+.prose-docs p + p {
+  @apply mt-3;
+}
+.prose-docs ul,
+.prose-docs ol {
+  @apply my-2 ml-5 space-y-1;
+}
+.prose-docs ul {
+  @apply list-disc;
+}
+.prose-docs ol {
+  @apply list-decimal;
+}
+.prose-docs h1,
+.prose-docs h2,
+.prose-docs h3 {
+  @apply mt-4 mb-2 font-semibold text-white;
+}
+.prose-docs h3 {
+  @apply text-sm;
+}
+.prose-docs code {
+  @apply rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-sky-300;
+}
+.prose-docs pre {
+  @apply my-3 overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs;
+}
+.prose-docs blockquote {
+  @apply my-3 border-l-2 border-sky-500/60 pl-3 text-slate-300 italic;
+}
+.prose-docs table {
+  @apply my-3 w-full border-collapse overflow-hidden rounded-lg border border-slate-700/80 text-xs;
+}
+.prose-docs thead {
+  @apply bg-slate-800/90 text-slate-100;
+}
+.prose-docs th,
+.prose-docs td {
+  @apply border border-slate-700/70 px-2.5 py-1.5 text-left align-top;
+}
+.prose-docs tbody tr:nth-child(even) {
+  @apply bg-slate-900/50;
 }
