@@ -2,7 +2,18 @@
 
 A full-stack TypeScript RAG application built from scratch with a **Next.js + Tailwind CSS** frontend and an **Express + SQLite (`node:sqlite` + FTS5)** backend.
 
-TraceDocs was designed directly around six real-world user requirements:
+> **Demo Video (57s, 1440×900):** [**Watch / Download `tracedocs-demo.mp4`**](tracedocs-demo.mp4) ([GitHub Video Player](https://github.com/SandeepSandy12345678/chat-with-documents/blob/main/tracedocs-demo.mp4))
+>
+> Recorded directly from the running Next.js + Express app with Gemini `gemini-2.5-flash` & `gemini-embedding-001`. Demonstrates: private vault signup → table-heavy PDF upload (`samples/vendor-contract-tables.pdf`) & Auto-Brief → grounded answer citing the reconstructed Markdown table → strict abstention on an unanswerable question → uploading `v2` (`samples/cloud-vendor-sla-v2.md`) over `v1` (`samples/cloud-vendor-sla-v1.md`) with stale `v1` excluded → hard cascading delete → architectural defense slide.
+
+### The One Decision I'd Defend Hardest
+**Unifying Relational Metadata, FTS5 Full-Text Search, and Vector Storage inside one ACID SQLite Engine with Query-Time `user_id` + `is_active` Predicates (instead of a separate Vector DB).**
+- **Why:** Splitting relational state and a separate vector DB (Pinecone/Qdrant) creates dual-write drift during version updates and deletions—a crash or lag between stores leaves stale `v1` chunks or deleted excerpts leaking into answers. Keeping `documents`, `document_versions`, `chunks` (with embeddings), `chunks_fts`, and `message_citations` in **one ACID transaction** makes version superseding (`v1 → v2`) and hard deletion atomic and instantaneous, guarantees defense-in-depth tenant filtering inside every SQL/FTS5 query, enables zero-Docker one-command startup, and stays cleanly isolated behind `retrieveActiveEvidence()` for future `pgvector` + Row-Level Security scale-out.
+
+---
+
+## Core Guarantees (Built Around Early User Feedback)
+
 1. **Verify or Abstain**: *"I make real decisions based on these answers. A wrong answer is worse than no answer, and I need to see where each answer came from."*
    - Structured JSON synthesis with inline claim citations (`[1]`, `[2]`), server-side validation that strips any out-of-range citation IDs, pre-LLM + post-LLM abstention gates, and an interactive **Source Evidence Inspector** showing document, version, page, section heading, and verbatim table/text excerpt.
 2. **Strict Multi-Tenant Privacy**: *"My documents are private. Nobody else should ever see them, or anything taken from them."*
@@ -15,17 +26,6 @@ TraceDocs was designed directly around six real-world user requirements:
    - Every upload generates an **Auto-Brief** (executive summary, topic tags, page/table counts, and 3 clickable starter questions) plus an inspectable **Extracted Chunks & Tables** explorer.
 6. **Hard Cascading Deletion**: *"When I delete something, I expect it to be gone."*
    - Deleting a document atomically purges `documents`, `document_versions`, `chunks` (and embeddings), `chunks_fts`, `message_citations` (so zero derived excerpts survive in chat history), and raw files on disk.
-
----
-
-## Demo Video & Hardest-Defended Decision
-
-- **Watch / Download the Working Demo Video:** [`tracedocs-demo.mp4`](tracedocs-demo.mp4) (57s, 1440×900, recorded directly from the running Next.js + Express app with Gemini `gemini-2.5-flash` & `gemini-embedding-001`).
-- **What the video demonstrates:** Private vault signup → table-heavy PDF upload (`samples/vendor-contract-tables.pdf`) & Auto-Brief → grounded answer citing reconstructed Markdown table → strict abstention on an unanswerable question → uploading `v2` (`samples/cloud-vendor-sla-v2.md`) over `v1` (`samples/cloud-vendor-sla-v1.md`) and verifying stale `v1` is excluded → hard cascading delete → architectural defense slide.
-
-### The One Decision I'd Defend Hardest
-**Unifying Relational Metadata, FTS5 Full-Text Search, and Vector Storage inside one ACID SQLite Engine with Query-Time `user_id` + `is_active` Predicates (instead of a separate Vector DB).**
-- **Why:** Splitting relational state and a separate vector DB (Pinecone/Qdrant) creates dual-write drift during version updates and deletions—a crash or lag between stores leaves stale `v1` chunks or deleted excerpts leaking into answers. Keeping `documents`, `document_versions`, `chunks` (with embeddings), `chunks_fts`, and `message_citations` in **one ACID transaction** makes version superseding (`v1 → v2`) and hard deletion atomic and instantaneous, guarantees defense-in-depth tenant filtering inside every SQL/FTS5 query, enables zero-Docker one-command startup, and stays cleanly isolated behind `retrieveActiveEvidence()` for future `pgvector` + Row-Level Security scale-out.
 
 ---
 
