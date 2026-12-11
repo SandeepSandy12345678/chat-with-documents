@@ -2,15 +2,21 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-dotenv.config({ path: path.resolve(process.cwd(), '..', '..', '.env') });
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Both src/config.ts and dist/config.js live 3 directories below the repository root
+const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+
+dotenv.config({ path: path.join(REPO_ROOT, '.env') });
 dotenv.config();
 
 function resolveDataDir(): string {
   const configured = process.env.DATA_DIR ?? './data';
   return path.isAbsolute(configured)
     ? configured
-    : path.resolve(process.cwd(), '..', '..', configured);
+    : path.resolve(REPO_ROOT, configured);
 }
 
 // Ephemeral fallback secret for zero-config local dev only; production must set JWT_SECRET.
