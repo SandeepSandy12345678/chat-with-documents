@@ -1,6 +1,6 @@
-# CLAUDE.md — Engineering Rules & Architecture Invariants for TraceDocs
+# AGENTS.md — Google Antigravity (Gemini) Rules & Architecture Invariants
 
-This repository was built with AI-assisted engineering. Every contributor and AI assistant must preserve these core invariants:
+This repository was built with **Google Antigravity (Gemini)**. Every contributor and AI assistant must preserve these core invariants:
 
 ## 1. Product Invariants (Derived From User Requirements)
 1. **Strict Grounding & Abstention**: Never answer from parametric LLM memory when retrieved user evidence is absent or insufficient. If top evidence falls below threshold or fails grounding verification, explicitly abstain (`abstained: true`) and explain why.
@@ -12,7 +12,7 @@ This repository was built with AI-assisted engineering. Every contributor and AI
 
 ## 2. Stack & Conventions
 - **TypeScript throughout** (`strict: true`). Shared contracts live in `packages/shared`.
-- **Backend**: Express (`apps/api`) + `node:sqlite` (`DatabaseSync` with WAL mode and FTS5). Keep SQLite warning suppressed or handled cleanly; never use string interpolation in SQL.
+- **Backend**: Express (`apps/api`) + `node:sqlite` (`DatabaseSync` with WAL mode and FTS5). Never use string interpolation in SQL.
 - **Frontend**: Next.js App Router + Tailwind CSS (`apps/web`). Render Markdown + GFM tables cleanly with clickable citation badges `[1]`.
 - **Secrets**: Never commit `.env` or API keys. Read config from environment variables; optionally accept per-session BYOK headers in memory only.
 

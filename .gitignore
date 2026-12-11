@@ -27,7 +27,6 @@ uploads/
 # Logs & OS files
 logs/
 *.log
-*.mp4
 npm-debug.log*
 .DS_Store
 Thumbs.db

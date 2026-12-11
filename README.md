@@ -18,41 +18,69 @@ TraceDocs was designed directly around six real-world user requirements:
 
 ---
 
-## Quick Start (One Command)
+## Demo Video & Hardest-Defended Decision
+
+- **Watch / Download the Working Demo Video:** [`tracedocs-demo.mp4`](tracedocs-demo.mp4) (57s, 1440×900, recorded directly from the running Next.js + Express app with Gemini `gemini-2.5-flash` & `gemini-embedding-001`).
+- **What the video demonstrates:** Private vault signup → table-heavy PDF upload (`samples/vendor-contract-tables.pdf`) & Auto-Brief → grounded answer citing reconstructed Markdown table → strict abstention on an unanswerable question → uploading `v2` (`samples/cloud-vendor-sla-v2.md`) over `v1` (`samples/cloud-vendor-sla-v1.md`) and verifying stale `v1` is excluded → hard cascading delete → architectural defense slide.
+
+### The One Decision I'd Defend Hardest
+**Unifying Relational Metadata, FTS5 Full-Text Search, and Vector Storage inside one ACID SQLite Engine with Query-Time `user_id` + `is_active` Predicates (instead of a separate Vector DB).**
+- **Why:** Splitting relational state and a separate vector DB (Pinecone/Qdrant) creates dual-write drift during version updates and deletions—a crash or lag between stores leaves stale `v1` chunks or deleted excerpts leaking into answers. Keeping `documents`, `document_versions`, `chunks` (with embeddings), `chunks_fts`, and `message_citations` in **one ACID transaction** makes version superseding (`v1 → v2`) and hard deletion atomic and instantaneous, guarantees defense-in-depth tenant filtering inside every SQL/FTS5 query, enables zero-Docker one-command startup, and stays cleanly isolated behind `retrieveActiveEvidence()` for future `pgvector` + Row-Level Security scale-out.
+
+---
+
+## Quick Start & How Evaluators Can Test
 
 ### Prerequisites
 - **Node.js >= 22.13.0** (uses built-in `node:sqlite` with FTS5 — no Docker or external database required).
 
-### 1. Configure Environment
+### 1. Configure Any LLM API Key in `.env` (or in the UI)
 ```bash
 cp .env.example .env
 ```
-Set at least one LLM provider key in `.env` (or configure a temporary session key in the UI via **Configure LLM Key**):
-- **Gemini**: `GEMINI_API_KEY=...`
-- **OpenAI / OpenAI-compatible**: `OPENAI_API_KEY=...` (plus optional `OPENAI_BASE_URL`)
-- **Local Ollama**: `OLLAMA_BASE_URL=http://localhost:11434`
+Open `.env` and add **whichever provider key you prefer** (keep `.env` untracked):
+- **Google Gemini** (free tier via [Google AI Studio](https://aistudio.google.com/apikey)):
+  ```env
+  GEMINI_API_KEY=your-gemini-key
+  GEMINI_CHAT_MODEL=gemini-2.5-flash
+  GEMINI_EMBED_MODEL=gemini-embedding-001
+  ```
+- **OpenAI or OpenAI-compatible** (OpenAI, Groq, OpenRouter, Together):
+  ```env
+  OPENAI_API_KEY=your-openai-key
+  OPENAI_BASE_URL=https://api.openai.com/v1
+  OPENAI_CHAT_MODEL=gpt-4o-mini
+  OPENAI_EMBED_MODEL=text-embedding-3-small
+  ```
+- **Local Ollama** (no API key required):
+  ```env
+  OLLAMA_BASE_URL=http://localhost:11434
+  OLLAMA_CHAT_MODEL=llama3.2
+  OLLAMA_EMBED_MODEL=nomic-embed-text
+  ```
+> **No `.env` edit needed if testing quickly:** You can also skip `.env`, run `npm run dev`, sign up at `http://localhost:3000`, and click **Configure LLM Key** in the top-right header to supply a session-only key in memory.
 
-> **Note**: Keep `.env` untracked. `.gitignore` excludes `.env`, databases, and uploaded documents.
-
-### 2. Install & Start Everything With One Command
+### 2. One Command Starts Everything
 ```bash
 npm install
 npm run dev
 ```
-This launches:
-- **Express API**: `http://localhost:4000`
-- **Next.js Frontend**: `http://localhost:3000`
+- **Next.js Frontend:** `http://localhost:3000`
+- **Express API:** `http://localhost:4000`
 
-### Production Build & Run
-```bash
-npm run build
-npm start
-```
+### 3. Suggested 2-Minute Evaluation Flow (Sample Files Included in [`samples/`](samples/))
+1. **Sign up** as User A and upload [`samples/vendor-contract-tables.pdf`](samples/vendor-contract-tables.pdf) → inspect the **Auto-Brief** and extracted Markdown table in **Brief & Tables**.
+2. Ask *"What is the Enterprise monthly fee and uptime SLA?"* → verify `$2,400` and `99.99%` with inline `[1]` citation opening the Source Evidence Inspector.
+3. Ask *"What is the vendor's SOC 2 auditor name?"* → verify TraceDocs **abstains** instead of guessing.
+4. Upload [`samples/cloud-vendor-sla-v1.md`](samples/cloud-vendor-sla-v1.md), then click **New Ver** on its card and upload [`samples/cloud-vendor-sla-v2.md`](samples/cloud-vendor-sla-v2.md) → ask *"What is the termination notice period and Enterprise P1 response time?"* → verify it returns `60 days` and `15 minutes` (`v2`), never `30 days` (`v1`).
+5. Click the **Trash** icon → **Delete Permanently** → verify deleted data can no longer be retrieved, and sign up in an incognito window as User B to verify strict tenant isolation.
 
-### Run Automated Tests & Typecheck
+### Production Build & Automated Tests
 ```bash
 npm run typecheck
 npm test
+npm run build
+npm start
 ```
 
 ---
@@ -115,28 +143,26 @@ npm test
 ## Biggest Risks in This Product
 
 1. **Scanned or Complex Merged-Cell PDFs**: Heuristic X/Y column clustering handles standard financial/SLA tables well, but nested merged cells or rotated/scanned pages can still misalign columns. *Mitigation*: Users can visually inspect extracted Markdown tables in the **Brief & Tables** drawer immediately after upload; adding a vision-LLM page fallback for complex PDFs is the next production upgrade.
-2. **Embedding Dimension Mismatch on Provider Switch**: If a user indexes documents with local 256-dim fallback vectors and later adds an OpenAI/Gemini key (1536/768 dims), vector scores cannot be compared directly. *Mitigation*: Each chunk stores `embedding_dim`, and retrieval skips mismatched vectors (falling back to FTS5 BM25 + matching dim) rather than crashing; a production build should trigger a background re-embed job on provider change.
+2. **Embedding Dimension Mismatch on Provider Switch**: If a user indexes documents with local 256-dim fallback vectors and later adds an OpenAI/Gemini key (1536/3072 dims), vector scores cannot be compared directly. *Mitigation*: Each chunk stores `embedding_dim`, and retrieval skips mismatched vectors (falling back to FTS5 BM25 + matching dim) rather than crashing; a production build should trigger a background re-embed job on provider change.
 3. **LLM Prompt Injection Inside Third-Party Documents**: Since users upload files written by other people, malicious text inside a PDF could attempt instruction overrides. *Mitigation*: Evidence is explicitly delimited as untrusted data in the prompt, and post-generation checks ensure no out-of-range citations or cross-tenant IDs can ever be returned.
 4. **In-Memory Vector Scan Latency at Scale**: Scanning all active chunks of a single tenant in SQLite + JS is sub-10ms for hundreds of pages, but would slow down at >50,000 chunks per user without ANN indexing (`sqlite-vec` or `pgvector`).
 
 ---
 
-## AI Setup & One Place the AI Was Wrong
+## AI Setup (Google Antigravity / Gemini) & Where the AI Was Wrong
 
 ### AI Tooling Setup
-- **Instructions File**: See [`CLAUDE.md`](CLAUDE.md) for the six product invariants, TypeScript rules, and verification checklist enforced across every module.
-- **Core Workflow Prompts**:
+- **Assistant Used:** **Google Antigravity (Gemini)** — configured via [`AGENTS.md`](AGENTS.md) (Antigravity's native rules file, serving the same role as `CLAUDE.md` or `.cursorrules`).
+- **Core Workflow Prompts:**
   1. Architecture & invariant mapping from the six user quotes into DB schema, FTS5 isolation, version state transitions, and hard-delete cascade.
-  2. Coordinate-based PDF table parser design (`pdfjs-dist` row Y-clustering + column X-anchoring -> Markdown tables).
-  3. Integration & API test generation covering real synthetic binary PDFs, cross-tenant isolation, version superseding, and cascading delete.
+  2. Coordinate-based PDF table parser design (`pdfjs-dist` row Y-clustering + column X-anchoring → Markdown tables).
+  3. Integration & API test generation covering real synthetic binary PDFs, cross-tenant isolation, version superseding, and cascading delete, plus end-to-end live verification in Chrome.
 
-### One Place the AI Was Wrong (and How We Caught It)
-1. **ESM Import-Hoisting & Side-Effectful Server Entrypoint**: Initially, the AI placed `createApp()` and `if (process.env.NODE_ENV !== 'test') app.listen(port)` inside the same `apps/api/src/index.ts` file, and had `httpApi.test.ts` set `process.env.NODE_ENV = 'test'` inside `beforeEach()`.
-   - **How we caught it**: Running `npm test` hung indefinitely after printing `[tracedocs-api] listening on http://localhost:4000`. In ES modules, static `import` statements execute *before* `beforeEach()`, so `index.ts` bound port `4000` on import and kept the Node event loop open forever.
-   - **How we fixed it**: Extracted pure `createApp()` into `apps/api/src/app.ts` with zero side effects, kept `index.ts` strictly as the runtime entrypoint, and additionally updated `apps/api/src/config.ts` to resolve `.env` and `DATA_DIR` from `import.meta.url` (`REPO_ROOT`) after a live smoke test caught an `EPERM: mkdir 'D:\data\uploads'` failure when launching the built API from the repo root instead of `apps/api/`.
-
----
-
-## Demo Walkthrough
-
-See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) for the step-by-step demo flow using the sample documents in [`samples/`](samples/) and the talking points for **"the one decision I'd defend hardest."**
+### Real Mistakes Caught & Fixed During Build
+1. **ESM Import-Hoisting Side Effect in Tests**: Initially, `createApp()` and `if (process.env.NODE_ENV !== 'test') app.listen(port)` lived together in `apps/api/src/index.ts`, while `httpApi.test.ts` set `process.env.NODE_ENV = 'test'` inside `beforeEach()`.
+   - *How we caught it:* Running `npm test` hung indefinitely after printing `[tracedocs-api] listening on http://localhost:4000` because ESM imports execute before `beforeEach()`, binding port 4000 on import.
+   - *Fix:* Extracted pure `createApp()` into `apps/api/src/app.ts` and kept `index.ts` strictly as the server entrypoint.
+2. **Stale Gemini Embedding Model Name (`text-embedding-004`)**: Defaulting `GEMINI_EMBED_MODEL` to `text-embedding-004` caused silent fallback to local embeddings.
+   - *How we caught it:* Probing Google's `v1beta` `batchEmbedContents` endpoint returned `404: models/text-embedding-004 is not found for API version v1beta`, while `gemini-embedding-001` returned `200`.
+   - *Fix:* Switched the default Gemini embedding model to `gemini-embedding-001` across `.env.example` and `provider.ts`.
+3. **Sample PDF Dollar-Sign Stripping & Path Resolution**: PowerShell inline string interpolation stripped `$` amounts in the first generated sample PDF (caught by visually inspecting the extracted table screenshot in the UI!), and `process.cwd()` data-dir resolution failed when launching the built API from the repo root (caught by a live smoke test). Both were fixed and verified before pushing.
