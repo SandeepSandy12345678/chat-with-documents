@@ -207,7 +207,11 @@ export async function ingestUploadedDocument(
   const now = new Date().toISOString();
   const displayTitle =
     params.titleOverride?.trim() ||
-    params.originalFilename.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim() ||
+    params.originalFilename
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[-_\s]*v\d+(\.\d+)*$/i, '')
+      .replace(/[-_]+/g, ' ')
+      .trim() ||
     params.originalFilename;
   const normalizedKey = normalizeDocumentKey(params.titleOverride?.trim() || params.originalFilename);
 

@@ -15,7 +15,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 6 0 obj
-<< /Length 614 >>
+<< /Length 622 >>
 stream
 BT /F1 16 Tf 50 750 Td (1. Service Level Agreement) Tj ET
 BT /F1 10 Tf 50 725 Td (Annual enterprise subscription terms and uptime credits.) Tj ET
@@ -23,13 +23,13 @@ BT /F1 10 Tf 50 690 Td (Plan Tier) Tj ET
 BT /F1 10 Tf 200 690 Td (Monthly Fee) Tj ET
 BT /F1 10 Tf 350 690 Td (Uptime SLA) Tj ET
 BT /F1 10 Tf 50 670 Td (Starter) Tj ET
-BT /F1 10 Tf 200 670 Td () Tj ET
+BT /F1 10 Tf 200 670 Td ($490) Tj ET
 BT /F1 10 Tf 350 670 Td (99.5%) Tj ET
 BT /F1 10 Tf 50 650 Td (Growth) Tj ET
-BT /F1 10 Tf 200 650 Td (,400) Tj ET
+BT /F1 10 Tf 200 650 Td ($1,400) Tj ET
 BT /F1 10 Tf 350 650 Td (99.9%) Tj ET
 BT /F1 10 Tf 50 630 Td (Enterprise) Tj ET
-BT /F1 10 Tf 200 630 Td (,400) Tj ET
+BT /F1 10 Tf 200 630 Td ($2,400) Tj ET
 BT /F1 10 Tf 350 630 Td (99.99%) Tj ET
 endstream
 endobj
@@ -49,9 +49,9 @@ xref
 0000000247 00000 n 
 0000000373 00000 n 
 0000000443 00000 n 
-0000001108 00000 n 
+0000001116 00000 n 
 trailer
 << /Size 8 /Root 1 0 R >>
 startxref
-1345
+1353
 %%EOF
