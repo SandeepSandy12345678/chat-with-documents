@@ -100,7 +100,7 @@ export function resolveProviderConfig(override?: ProviderOverride): {
       kind: 'gemini',
       apiKey: geminiKey,
       chatModel: override?.model || process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash',
-      embedModel: process.env.GEMINI_EMBED_MODEL || 'text-embedding-004',
+      embedModel: process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-001',
       hasServerKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
     };
   }
@@ -132,7 +132,7 @@ export function resolveProviderConfig(override?: ProviderOverride): {
       kind: 'gemini',
       apiKey: geminiKey,
       chatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash',
-      embedModel: process.env.GEMINI_EMBED_MODEL || 'text-embedding-004',
+      embedModel: process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-001',
       hasServerKey: Boolean(process.env.GEMINI_API_KEY?.trim()),
     };
   }
