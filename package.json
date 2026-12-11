@@ -1,0 +1,23 @@
+{
+  "name": "tracedocs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private, version-aware, table-literate RAG document chat workspace",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --workspace @tracedocs/api run dev\" \"npm --workspace @tracedocs/web run dev\"",
+    "build": "npm --workspace @tracedocs/shared run build && npm --workspace @tracedocs/api run build && npm --workspace @tracedocs/web run build",
+    "start": "concurrently -n API,WEB -c cyan,magenta \"npm --workspace @tracedocs/api run start\" \"npm --workspace @tracedocs/web run start\"",
+    "test": "npm --workspace @tracedocs/api run test",
+    "typecheck": "npm --workspace @tracedocs/shared run typecheck && npm --workspace @tracedocs/api run typecheck && npm --workspace @tracedocs/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
