@@ -1,6 +1,10 @@
+import dotenv from 'dotenv';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+
+dotenv.config({ path: path.resolve(process.cwd(), '..', '..', '.env') });
+dotenv.config();
 
 function resolveDataDir(): string {
   const configured = process.env.DATA_DIR ?? './data';
